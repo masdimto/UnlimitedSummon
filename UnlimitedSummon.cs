@@ -15,10 +15,10 @@ namespace UnlimitedSummonsPlugin
         public override string Description => "Minion dan sentry tanpa batas slot (batas slot dibatalkan di server).";
 
         // ===== PENGATURAN =====
-        private const bool UnlimitedMinions = true;     // minion tanpa batas
-        private const bool UnlimitedSentries = true;    // sentry tanpa batas
+        private static readonly bool UnlimitedMinions = true;     // minion tanpa batas
+        private static readonly bool UnlimitedSentries = true;    // sentry tanpa batas
         private const int SentryExpireTicks = 60;       // sentry yang sisa umurnya <= ini dianggap habis alami (boleh hilang)
-        private const bool ResyncToOwner = true;        // kirim ulang proyektil ke pemilik supaya hidup lagi di layarnya
+        private static readonly bool ResyncToOwner = true;        // kirim ulang proyektil ke pemilik supaya hidup lagi di layarnya
 
         // Identity proyektil (id yang dikirim client saat menghapus proyektil)
         private static readonly System.Reflection.FieldInfo IdentityField = typeof(Projectile).GetField("identity");
