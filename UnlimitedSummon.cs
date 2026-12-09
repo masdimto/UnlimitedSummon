@@ -11,7 +11,7 @@ namespace UnlimitedSummonsPlugin
     {
         public override string Name => "UnlimitedSummons";
         public override string Author => "Custom";
-        public override Version Version => new Version(1, 0, 0);
+        public override Version Version => new Version(1, 1, 0);
         public override string Description => "Minion dan sentry tanpa batas slot (batas slot dibatalkan di server).";
 
         // ===== PENGATURAN =====
@@ -23,7 +23,7 @@ namespace UnlimitedSummonsPlugin
         // Identity proyektil (id yang dikirim client saat menghapus proyektil)
         private static readonly System.Reflection.FieldInfo IdentityField = typeof(Projectile).GetField("identity");
 
-        private int blocked, resynced, notFound;
+        private int blocked, resynced, notFound, destroyTotal, destroyOther, sentryExpiring, minionRejected;
 
         public UnlimitedSummons(Main game) : base(game) { }
 
@@ -58,6 +58,8 @@ namespace UnlimitedSummonsPlugin
             e.Player.SendInfoMessage("[UnlimitedSummons] minion aktif: " + minions + ", sentry aktif: " + sentries);
             e.Player.SendInfoMessage("Penghapusan dibatalkan: " + blocked + ", dikirim ulang ke pemilik: " + resynced
                 + ", proyektil tidak ditemukan: " + notFound);
+            e.Player.SendInfoMessage("Paket hapus diterima: " + destroyTotal + ", bukan sentry/minion: " + destroyOther
+                + ", sentry habis umur: " + sentryExpiring + ", minion ditolak: " + minionRejected);
         }
 
         // Saat summon baru melebihi slot, CLIENT menghapus summon paling lama lalu mengirim paket
@@ -77,6 +79,7 @@ namespace UnlimitedSummonsPlugin
             {
                 ident = r.ReadInt16();
             }
+            destroyTotal++;
 
             Projectile proj = null;
             for (int i = 0; i < Main.maxProjectiles; i++)
@@ -108,17 +111,25 @@ namespace UnlimitedSummonsPlugin
         }
 
         // True kalau penghapusan ini akibat batas slot (bukan buff dibatalkan atau umur sentry habis).
-        private static bool IsSlotEviction(Player pl, Projectile proj)
+        private bool IsSlotEviction(Player pl, Projectile proj)
         {
-            Item held = pl.HeldItem;
-            if (held == null || held.shoot <= 0) return false;
-
             if (proj.sentry)
-                return UnlimitedSentries && held.sentry && proj.timeLeft > SentryExpireTicks;
+            {
+                if (!UnlimitedSentries) return false;
+                if (proj.timeLeft <= SentryExpireTicks) { sentryExpiring++; return false; }
+                return true; // sentry tidak pernah dihapus pemain secara manual, jadi tidak perlu cek item
+            }
 
             if (proj.minion || proj.minionSlots > 0f)
-                return UnlimitedMinions && held.buffType > 0 && PlayerHasBuff(pl, held.buffType);
+            {
+                if (!UnlimitedMinions) return false;
+                Item held = pl.HeldItem;
+                bool ok = held != null && held.shoot > 0 && held.buffType > 0 && PlayerHasBuff(pl, held.buffType);
+                if (!ok) minionRejected++;
+                return ok;
+            }
 
+            destroyOther++;
             return false;
         }
 
