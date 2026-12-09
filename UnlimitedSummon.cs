@@ -38,7 +38,7 @@ namespace UnlimitedSummonsPlugin
         private readonly Dictionary<int, int> keyToSlot = new Dictionary<int, int>();
         private readonly int[] slotKey = new int[Main.maxProjectiles];   // 0 = belum dicatat, selain itu key + 1
 
-        private int blocked, resynced, untracked, destroyTotal, sentryExpiring, minionRejected, tracked;
+        private int blocked, resynced, untracked, destroyTotal, sentryExpiring, minionRejected, tracked, newSeen;
 
         public UnlimitedSummons(Main game) : base(game) { }
 
