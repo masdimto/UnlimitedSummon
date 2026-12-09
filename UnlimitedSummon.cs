@@ -11,7 +11,7 @@ namespace UnlimitedSummonsPlugin
     {
         public override string Name => "UnlimitedSummons";
         public override string Author => "Custom";
-        public override Version Version => new Version(1, 1, 0);
+        public override Version Version => new Version(1, 1, 1);
         public override string Description => "Minion dan sentry tanpa batas slot (batas slot dibatalkan di server).";
 
         // ===== PENGATURAN =====
@@ -19,9 +19,6 @@ namespace UnlimitedSummonsPlugin
         private static readonly bool UnlimitedSentries = true;    // sentry tanpa batas
         private const int SentryExpireTicks = 60;       // sentry yang sisa umurnya <= ini dianggap habis alami (boleh hilang)
         private static readonly bool ResyncToOwner = true;        // kirim ulang proyektil ke pemilik supaya hidup lagi di layarnya
-
-        // Identity proyektil (id yang dikirim client saat menghapus proyektil)
-        private static readonly System.Reflection.FieldInfo IdentityField = typeof(Projectile).GetField("identity");
 
         private int blocked, resynced, notFound, destroyTotal, destroyOther, sentryExpiring, minionRejected;
 
@@ -85,7 +82,7 @@ namespace UnlimitedSummonsPlugin
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p.active && p.owner == who && (int)IdentityField.GetValue(p) == ident)
+                if (p.active && p.owner == who && p.identity == ident)
                 {
                     proj = p;
                     break;
