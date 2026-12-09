@@ -117,8 +117,17 @@ namespace UnlimitedSummonsPlugin
                 return UnlimitedSentries && held.sentry && proj.timeLeft > SentryExpireTicks;
 
             if (proj.minion || proj.minionSlots > 0f)
-                return UnlimitedMinions && held.buffType > 0 && pl.HasBuff(held.buffType);
+                return UnlimitedMinions && held.buffType > 0 && PlayerHasBuff(pl, held.buffType);
 
+            return false;
+        }
+
+        private static bool PlayerHasBuff(Player pl, int buffId)
+        {
+            for (int i = 0; i < pl.buffType.Length; i++)
+            {
+                if (pl.buffType[i] == buffId && pl.buffTime[i] > 0) return true;
+            }
             return false;
         }
     }
